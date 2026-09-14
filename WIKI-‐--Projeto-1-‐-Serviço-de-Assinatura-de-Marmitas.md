@@ -43,8 +43,16 @@
 ---
 
 ## 2. Telas do Protótipo
-[prototipo_telas_Projeto_Software_revisado.pdf](https://github.com/user-attachments/files/32175216/prototipo_telas_Projeto_Software_revisado.pdf)
+[prototipo_telas_Projeto_Software_revisado.pdf](https://github.com/user-attachments/files/32176167/prototipo_telas_Projeto_Software_revisado.pdf)
 
 
 ## 3. Vídeo Explicativo
 [Clique aqui para assistir ao vídeo explicativo com a demonstração do fluxo e distribuição de responsabilidades](COLE_AQUI_O_LINK_DO_VIDEO_DO_GRUPO)
+
+---
+
+## 4. Distribuição de Responsabilidades
+
+* **Pedro Nicoletti Galante:** Responsável pela estruturação e concepção do fluxo dos dois primeiros quadros do protótipo (Identificação e Planos de Assinatura), além de realizar todo o mapeamento inicial do projeto.
+* **Daniel Arais Motta:** Responsável pela estruturação e concepção do fluxo do terceiro e quarto quadros do protótipo (Preferências Alimentares e Seleção de Pratos), além da edição e confecção do vídeo explicativo do grupo.
+* **Pedro Botelho:** Responsável pela estruturação e concepção do fluxo dos dois últimos quadros do protótipo (Resumo do Pedido e Confirmação), além da formatação e estruturação da documentação final nesta Wiki.
