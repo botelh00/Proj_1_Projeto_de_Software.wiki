@@ -47,7 +47,7 @@
 
 
 ## 3. Vídeo Explicativo
-[Clique aqui para assistir ao vídeo explicativo com a demonstração do fluxo e distribuição de responsabilidades](COLE_AQUI_O_LINK_DO_VIDEO_DO_GRUPO)
+[Clique aqui para assistir ao vídeo explicativo com a demonstração do fluxo e distribuição de responsabilidades](https://youtu.be/N9fYyseIxXU)
 
 ---
 
