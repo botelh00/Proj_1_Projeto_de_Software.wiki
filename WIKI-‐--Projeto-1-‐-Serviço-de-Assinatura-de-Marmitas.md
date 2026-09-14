@@ -1,4 +1,3 @@
-```markdown
 # Protótipo de Telas: Minha Refeição
 
 **Aplicativo:** Minha Refeição[cite: 4]
@@ -44,10 +43,8 @@
 ---
 
 ## 2. Telas do Protótipo
-[prototipo_telas_Projeto_Software_revisado.pdf](https://github.com/user-attachments/files/32175180/prototipo_telas_Projeto_Software_revisado.pdf)
+[prototipo_telas_Projeto_Software_revisado.pdf](https://github.com/user-attachments/files/32175216/prototipo_telas_Projeto_Software_revisado.pdf)
 
 
 ## 3. Vídeo Explicativo
 [Clique aqui para assistir ao vídeo explicativo com a demonstração do fluxo e distribuição de responsabilidades](COLE_AQUI_O_LINK_DO_VIDEO_DO_GRUPO)
-
-```
