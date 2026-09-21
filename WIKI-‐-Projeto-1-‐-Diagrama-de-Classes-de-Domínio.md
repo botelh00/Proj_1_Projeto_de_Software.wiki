@@ -1,4 +1,4 @@
-# Especificação do Modelo de Domínio
+# N1 - Entrega 2 - Diagrama de Classes de Domínio
 
 **Aplicativo:** Minha Refeição
 **Cenário:** Assinar Plano de Refeições
@@ -38,5 +38,5 @@ Abaixo estão as definições das classes mapeadas para o domínio, refinadas e 
 ---
 
 ## 3. Diagrama de Classes (UML)
-<img width="1800" height="1800" alt="Diagramas" src="https://github.com/user-attachments/assets/ea9c785a-c8cc-4987-9fab-a383a6e92f7d" />
 
+<img width="1800" height="1800" alt="Diagramas" src="https://github.com/user-attachments/assets/ea9c785a-c8cc-4987-9fab-a383a6e92f7d" />
