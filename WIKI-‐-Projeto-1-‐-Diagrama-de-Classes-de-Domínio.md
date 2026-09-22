@@ -9,15 +9,15 @@
 
 ## 1. Abordagem e Decisões de Modelagem
 
-Para a construção do modelo de domínio, a equipe analisou o fluxo principal do cenário e extraiu as classes com base nas entidades do mundo real do negócio. Tomamos o cuidado de isolar abstrações puramente sistêmicas ou de infraestrutura (como envio de SMS e validação na operadora de cartão), mantendo o diagrama focado nas regras da plataforma. 
+Para a construção do modelo de domínio, a equipe analisou o fluxo principal do cenário e extraiu as classes com base nas entidades do mundo real do negócio. Sob uma ótica arquitetural, o modelo foi delimitado ao contexto de **Order (Venda e Checkout)**. Isso significa que o diagrama foca na captação da intenção de compra, nas regras comerciais do plano e na transação, isolando o domínio de conversão da futura operação logística (Shipping).
 
-Todas as classes tiveram seus atributos essenciais definidos com tipagem explícita e visibilidade privada para garantir o encapsulamento. Na estruturação das relações, buscamos traduzir fielmente o comportamento do sistema:
+Todas as classes tiveram os seus atributos essenciais definidos com tipagem explícita e visibilidade privada para garantir o encapsulamento estrutural[cite: 14]. Na estruturação das relações, buscamos traduzir fielmente o comportamento do sistema:
 
-* **Dependências Existenciais (Composição):** Utilizamos a composição para amarrar entidades que não fazem sentido sozinhas no sistema. Por exemplo, o endereço de entrega pertence estritamente ao assinante, e os itens selecionados deixam de existir se o pedido for cancelado.
-* **Ciclos de Vida Independentes (Associação Simples):** Aplicamos associações simples onde as entidades existem de forma autônoma. O plano de assinatura, por exemplo, continua existindo no catálogo mesmo que uma assinatura específica seja desativada.
-* **Classe Associativa:** Para resolver a multiplicidade de muitos-para-muitos entre o pedido e o cardápio, implementamos a classe `ItemPedido`. Ela atua como o elo que registra a quantidade exata de cada prato escolhido pelo usuário.
+* **Dependências Existenciais (Composição):** Utilizamos a composição geométrica (losango preenchido) para amarrar entidades que não fazem sentido sozinhas no sistema[cite: 14]. O `Endereco` pertence estritamente ao `Assinante` através da relação "possui >", funcionando como um *snapshot* do local no momento do cadastro[cite: 14]. Da mesma forma, a relação "contem >" garante que os itens selecionados deixem de existir se o `Pedido` principal for descartado[cite: 14].
+* **Ciclos de Vida Independentes (Associação Simples):** Aplicamos associações simples (linhas contínuas) onde as entidades possuem ciclos de vida autônomos[cite: 14]. A `Assinatura` atua como uma orquestradora: ela é "vinculada a >" um `PlanoAssinatura` (que existe de forma independente no catálogo do sistema), "gera >" o `Pagamento` e "origina >" o histórico do `Pedido`[cite: 14].
+* **Classe Associativa:** Para resolver a multiplicidade de muitos-para-muitos entre o `Pedido` e o cardápio, implementamos a entidade `ItemPedido`[cite: 14]. Ela atua como o elo que "especifica >" o `ItemCardapio` escolhido, registrando de forma imutável a quantidade exata demandada para aquele ciclo[cite: 14].
 
-Para garantir a clareza e evitar ambiguidades na interpretação do modelo, todas as associações detalham as multiplicidades e incluem o verbo com o sentido de leitura apontado.
+Para garantir a clareza e evitar ambiguidades, todas as associações detalham as multiplicidades corretas (como `1..*` e `0..*`) e incluem o verbo indicando o sentido de leitura no rótulo[cite: 14].
 
 ---
 
@@ -25,15 +25,15 @@ Para garantir a clareza e evitar ambiguidades na interpretação do modelo, toda
 
 Abaixo estão as definições das classes mapeadas para o domínio, refinadas e validadas conforme o escopo do cenário:
 
-* **Assinante:** O cliente real que se cadastra na plataforma via celular para contratar o serviço de alimentação.
-* **Endereco:** O local físico qualificado no sistema onde as refeições do ciclo serão entregues.
-* **PreferenciaAlimentar:** O perfil dietético do usuário (ex: vegetariana, tradicional, sem lactose) que dita as regras de filtragem do cardápio.
-* **PlanoAssinatura:** O produto comercial que define as regras de negócio, como o limite de refeições, a periodicidade em dias e o valor total.
-* **Assinatura:** O contrato ativo gerado após o pagamento, que vincula um assinante a um plano específico gerando um protocolo único.
-* **Pedido:** A consolidação das refeições selecionadas pelo assinante que serão separadas e entregues em um determinado ciclo.
-* **ItemCardapio:** A abstração das opções de comida oferecidas pela plataforma, agrupando pratos principais, acompanhamentos e sobremesas.
-* **ItemPedido (Classe Associativa):** A materialização da escolha do usuário, resolvendo a multiplicidade N:N entre Pedido e ItemCardapio e registrando a quantidade demandada de cada item.
-* **Pagamento:** A transação financeira processada via cartão de crédito que viabiliza a ativação e manutenção da assinatura.
+* **Assinante:** O cliente real que se cadastra na plataforma. Possui os atributos estruturais `numeroCelular` e `nome`[cite: 14].
+* **Endereco:** O local físico qualificado no sistema onde as refeições do ciclo serão entregues. Consolida `logradouro`, `numero`, `complemento` e `cep`[cite: 14].
+* **PreferenciaAlimentar:** O perfil dietético (`tipoDieta`) do usuário que dita as regras de filtragem do cardápio[cite: 14].
+* **PlanoAssinatura:** O produto comercial que define as regras estruturais de negócio através do `nomePlano`, `limiteRefeicoes`, `periodicidadeDias` e `valorTotal`[cite: 14].
+* **Assinatura:** O contrato ativo gerado após a conversão, contendo `numeroProtocolo`, `dataInicio` e `status`[cite: 14].
+* **Pedido:** A consolidação temporal das escolhas do assinante, registrando a `dataSelecao` e o `status` do agrupamento[cite: 14].
+* **ItemCardapio:** A abstração das opções de comida, categorizando `nome`, `categoria` e `ingredientes`[cite: 14].
+* **ItemPedido (Classe Associativa):** A materialização da escolha do usuário, armazenando o atributo inteiro `quantidade` para cada prato selecionado[cite: 14].
+* **Pagamento:** A transação financeira que viabiliza a assinatura, registrando `dataTransacao`, `valorCobrado` e o `statusAprovacao`[cite: 14].
 
 ---
 
