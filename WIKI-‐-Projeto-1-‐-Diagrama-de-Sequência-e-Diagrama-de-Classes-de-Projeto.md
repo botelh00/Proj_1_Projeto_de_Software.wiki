@@ -1,9 +1,12 @@
 # N2 - Entrega 3 - Diagrama de Sequência e Diagrama de Classes de Projeto
 
 **Aplicativo:** Minha Refeição
+
 **Cenário:** Assinar Plano de Refeições
+
 **Disciplina:** Projeto de Software
-**Autores:** Daniel Arais Motta, Pedro Nicoletti Galante, Pedro Botelho
+
+**Autores:** Daniel Arais Motta, RA: 10419718; Pedro Nicoletti Galante, RA:10436275; Pedro Botelho, RA: 10738317
 
 ---
 
