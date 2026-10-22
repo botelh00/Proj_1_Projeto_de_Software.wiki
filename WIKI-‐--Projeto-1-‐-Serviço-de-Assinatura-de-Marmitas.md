@@ -1,9 +1,14 @@
-# N1 - Entrega 1: Protótipo (Sequência de Telas) e Lista de Classes Candidatas Identificadas
+# N1 - Entrega 1 - Protótipo (Sequência de Telas) e Lista de Classes Candidatas Identificadas
 
-**Aplicativo:** Minha Refeição
-**Cenário de uso:** Assinar Plano de Refeições
-**Disciplina:** Projeto de Software
+**Aplicativo:** Minha Refeição<br>
+**Cenário de Uso:** Assinar Plano de Refeições<br>
+**Disciplina:** Projeto de Software<br>
 **Autores:** Daniel Arais Motta, Pedro Nicoletti Galante, Pedro Botelho
+
+**Navegação do Projeto:**
+* [Entrega 1: Protótipo e Classes Candidatas](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90--Projeto-1-%E2%80%90-Servi%C3%A7o-de-Assinatura-de-Marmitas)
+* [Entrega 2: Diagrama de Classes de Domínio](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90-Projeto-1-%E2%80%90-Diagrama-de-Classes-de-Dom%C3%ADnio)
+* [Entrega 3: Diagrama de Sequência e Classes de Projeto](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90-Projeto-1-%E2%80%90-Diagrama-de-Sequ%C3%AAncia-e-Diagrama-de-Classes-de-Projeto)
 
 ---
 
@@ -11,9 +16,9 @@
 
 A identificação das classes baseou-se na extração de substantivos presentes na descrição do cenário.
 
-* **Substantivos Candidatos Extraídos (Lista Bruta):** Assinante, Celular, SMS, Código, Plano de Assinatura, Preferência Alimentar, Cardápio, Prato Principal, Acompanhamento, Sobremesa, Pedido, Carrinho, Endereço de Entrega, Pagamento, Cartão de Crédito, Operadora, Assinatura e Protocolo.
-* **Refinamento e Eliminação:** Os substantivos correspondentes a atributos, sistemas externos ou detalhes de implementação (como SMS, Código, Celular, Cartão de Crédito, Operadora e Protocolo) foram descartados. Os diversos itens de refeição foram agrupados em uma entidade generalista (`ItemCardapio`).
-* **Classes Finais Validadas para o Domínio:** `Assinante`, `Endereco`, `PreferenciaAlimentar`, `PlanoAssinatura`, `Assinatura`, `Pedido`, `ItemCardapio` e `Pagamento`.
+* **Substantivos Candidatos Extraídos (Lista Bruta):** Assinante, Celular, SMS, Código de Confirmação, Plano de Assinatura, Preferência Alimentar, Cardápio, Prato Principal, Acompanhamento, Sobremesa, Pedido, Carrinho, Endereço de Entrega, Endereço de Cobrança, Pagamento, Cartão de Crédito, Operadora de Cartão de Crédito, Assinatura e Protocolo.
+* **Refinamento e Eliminação:** Os substantivos correspondentes a atributos primitivos (como Celular, Cartão de Crédito e Protocolo) foram alocados dentro de suas respectivas classes, enquanto os diferentes tipos de pratos foram unificados em `ItemCardapio`.
+* **Classes Validadas para o Domínio:** `Assinante`, `CodigoConfirmacao`, `PlanoAssinatura`, `PreferenciaAlimentar`, `Cardapio`, `ItemCardapio`, `Assinatura`, `Pedido`, `ItemPedido`, `EnderecoEntrega`, `EnderecoCobranca`, `Pagamento` e `OperadoraCartaoCredito`.
 
 ---
 
@@ -53,9 +58,13 @@ A identificação das classes baseou-se na extração de substantivos presentes 
 ---
 
 ## 3. Telas do Protótipo
+
 [prototipo_telas_Projeto_Software_revisado.pdf](https://github.com/user-attachments/files/32176167/prototipo_telas_Projeto_Software_revisado.pdf)
 
+---
+
 ## 4. Vídeo Explicativo
+
 [Clique aqui para assistir ao vídeo explicativo com a demonstração do fluxo e distribuição de responsabilidades](https://youtu.be/N9fYyseIxXU)
 
 ---
