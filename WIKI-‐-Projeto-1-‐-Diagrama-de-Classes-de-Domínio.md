@@ -1,42 +1,150 @@
 # N1 - Entrega 2 - Diagrama de Classes de Domínio
 
-**Aplicativo:** Minha Refeição
-**Cenário:** Assinar Plano de Refeições
-**Disciplina:** Projeto de Software
+**Aplicativo:** Minha Refeição<br>
+**Cenário de Uso:** Assinar Plano de Refeições<br>
+**Disciplina:** Projeto de Software<br>
 **Autores:** Daniel Arais Motta, Pedro Nicoletti Galante, Pedro Botelho
+
+**Navegação do Projeto:**
+* [Entrega 1: Protótipo e Classes Candidatas](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90--Projeto-1-%E2%80%90-Servi%C3%A7o-de-Assinatura-de-Marmitas)
+* [Entrega 2: Diagrama de Classes de Domínio](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90-Projeto-1-%E2%80%90-Diagrama-de-Classes-de-Dom%C3%ADnio)
+* [Entrega 3: Diagrama de Sequência e Classes de Projeto](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90-Projeto-1-%E2%80%90-Diagrama-de-Sequ%C3%AAncia-e-Diagrama-de-Classes-de-Projeto)
 
 ---
 
 ## 1. Abordagem e Decisões de Modelagem
 
-Para a construção do modelo de domínio, a equipe analisou o fluxo principal do cenário e extraiu as classes com base nas entidades do mundo real do negócio. Sob uma ótica arquitetural, o modelo foi delimitado ao contexto de **Order (Venda e Checkout)**. Isso significa que o diagrama foca na captação da intenção de compra, nas regras comerciais do plano e na transação, isolando o domínio de conversão da futura operação logística (Shipping).
+Para a construção do modelo de domínio do cenário **Assinar Plano de Refeições**, a equipe analisou o fluxo principal e os fluxos alternativos do caso de uso, extraindo as classes conceituais que representam as regras de negócio da plataforma:
 
-Todas as classes tiveram os seus atributos essenciais definidos com tipagem explícita e visibilidade privada para garantir o encapsulamento estrutural[cite: 14]. Na estruturação das relações, buscamos traduzir fielmente o comportamento do sistema:
-
-* **Dependências Existenciais (Composição):** Utilizamos a composição geométrica (losango preenchido) para amarrar entidades que não fazem sentido sozinhas no sistema[cite: 14]. O `Endereco` pertence estritamente ao `Assinante` através da relação "possui >", funcionando como um *snapshot* do local no momento do cadastro[cite: 14]. Da mesma forma, a relação "contem >" garante que os itens selecionados deixem de existir se o `Pedido` principal for descartado[cite: 14].
-* **Ciclos de Vida Independentes (Associação Simples):** Aplicamos associações simples (linhas contínuas) onde as entidades possuem ciclos de vida autônomos[cite: 14]. A `Assinatura` atua como uma orquestradora: ela é "vinculada a >" um `PlanoAssinatura` (que existe de forma independente no catálogo do sistema), "gera >" o `Pagamento` e "origina >" o histórico do `Pedido`[cite: 14].
-* **Classe Associativa:** Para resolver a multiplicidade de muitos-para-muitos entre o `Pedido` e o cardápio, implementamos a entidade `ItemPedido`[cite: 14]. Ela atua como o elo que "especifica >" o `ItemCardapio` escolhido, registrando de forma imutável a quantidade exata demandada para aquele ciclo[cite: 14].
-
-Para garantir a clareza e evitar ambiguidades, todas as associações detalham as multiplicidades corretas (como `1..*` e `0..*`) e incluem o verbo indicando o sentido de leitura no rótulo[cite: 14].
+* **Identificação e Validação (`Assinante` e `CodigoConfirmacao`):** O registro de validação por SMS foi modelado na classe `CodigoConfirmacao`, permitindo rastrear o código gerado, a quantidade de tentativas e o status de validação.
+* **Catálogo e Filtragem (`Cardapio`, `ItemCardapio` e `PreferenciaAlimentar`):** A classe `Cardapio` agrega os objetos `ItemCardapio` disponíveis na semana, que são filtrados conforme a `PreferenciaAlimentar` definida pelo assinante.
+* **Composição do Pedido (`Assinatura`, `PlanoAssinatura`, `Pedido` e `ItemPedido`):** A relação entre `Pedido` e `ItemPedido` é modelada como **Composição**, pois os itens selecionados dependem existencialmente do pedido. A classe `ItemPedido` registra a quantidade selecionada, permitindo validar o limite estipulado pelo `PlanoAssinatura`.
+* **Endereços e Faturamento (`EnderecoEntrega`, `EnderecoCobranca`, `Pagamento` e `OperadoraCartaoCredito`):** Os endereços foram separados segundo seu papel no domínio e vinculados por **Associação Simples** ao `Assinante`, ao `Pedido` e ao `Pagamento`. A relação entre `Assinatura` e `Pagamento` possui multiplicidade `1..*`, contemplando o histórico de tentativas caso ocorra recusa pela `OperadoraCartaoCredito`.
 
 ---
 
-## 2. Dicionário de Classes
+## 2. Dicionário de Classes de Domínio
 
-Abaixo estão as definições das classes mapeadas para o domínio, refinadas e validadas conforme o escopo do cenário:
-
-* **Assinante:** O cliente real que se cadastra na plataforma. Possui os atributos estruturais `numeroCelular` e `nome`[cite: 14].
-* **Endereco:** O local físico qualificado no sistema onde as refeições do ciclo serão entregues. Consolida `logradouro`, `numero`, `complemento` e `cep`[cite: 14].
-* **PreferenciaAlimentar:** O perfil dietético (`tipoDieta`) do usuário que dita as regras de filtragem do cardápio[cite: 14].
-* **PlanoAssinatura:** O produto comercial que define as regras estruturais de negócio através do `nomePlano`, `limiteRefeicoes`, `periodicidadeDias` e `valorTotal`[cite: 14].
-* **Assinatura:** O contrato ativo gerado após a conversão, contendo `numeroProtocolo`, `dataInicio` e `status`[cite: 14].
-* **Pedido:** A consolidação temporal das escolhas do assinante, registrando a `dataSelecao` e o `status` do agrupamento[cite: 14].
-* **ItemCardapio:** A abstração das opções de comida, categorizando `nome`, `categoria` e `ingredientes`[cite: 14].
-* **ItemPedido (Classe Associativa):** A materialização da escolha do usuário, armazenando o atributo inteiro `quantidade` para cada prato selecionado[cite: 14].
-* **Pagamento:** A transação financeira que viabiliza a assinatura, registrando `dataTransacao`, `valorCobrado` e o `statusAprovacao`[cite: 14].
+* **Assinante:** Cliente que utiliza a plataforma para contratar um plano de assinatura de marmitas.
+* **CodigoConfirmacao:** Registro do código enviado por SMS para validar o número de celular do assinante, controlando o limite de tentativas.
+* **PlanoAssinatura:** Pacote comercial ofertado (Semanal, Quinzenal ou Mensal) contendo limite de refeições, periodicidade de entrega e valor.
+* **PreferenciaAlimentar:** Perfil ou restrição dietética do assinante (ex.: tradicional, vegetariana, sem lactose).
+* **Cardapio:** Conjunto atualizado semanalmente que agrega as opções de refeições disponíveis na plataforma.
+* **ItemCardapio:** Opção individual de alimentação disponível no cardápio (Prato Principal, Acompanhamento ou Sobremesa).
+* **Assinatura:** Contrato firmado pelo assinante vinculado a um plano, contendo status, número de protocolo e previsão da primeira entrega.
+* **Pedido:** Consolidação das refeições selecionadas pelo assinante para entrega em um ciclo da assinatura.
+* **ItemPedido:** Classe que associa um item do cardápio ao pedido, especificando a quantidade escolhida.
+* **EnderecoEntrega:** Local físico informado e validado para o envio das marmitas do pedido.
+* **EnderecoCobranca:** Endereço vinculado aos dados de faturamento do pagamento.
+* **Pagamento:** Transação financeira referente à cobrança da assinatura, registrando valor, data, código de autorização e status.
+* **OperadoraCartaoCredito:** Entidade externa responsável por processar e autorizar a transação de pagamento via cartão de crédito.
 
 ---
 
-## 3. Diagrama de Classes (UML)
+## 3. Diagrama de Classes de Domínio (UML)
+
+### 3.1. Modelo de Domínio Refinado (Alinhado à Entrega 3)
+
+```mermaid
+classDiagram
+    class Assinante {
+        -String numeroCelular
+        -String nome
+        -boolean validado
+    }
+
+    class CodigoConfirmacao {
+        -String codigoGerado
+        -Date dataHoraEnvio
+        -int tentativas
+        -boolean validado
+    }
+
+    class PreferenciaAlimentar {
+        -String tipoDieta
+    }
+
+    class EnderecoEntrega {
+        -String logradouro
+        -String numero
+        -String complemento
+        -String cep
+    }
+
+    class EnderecoCobranca {
+        -String logradouro
+        -String numero
+        -String complemento
+        -String cep
+    }
+
+    class PlanoAssinatura {
+        -String nomePlano
+        -int limiteRefeicoes
+        -int periodicidadeDias
+        -double valorTotal
+    }
+
+    class Cardapio {
+        -Date semanaReferencia
+        -boolean atualizado
+    }
+
+    class ItemCardapio {
+        -String nome
+        -String categoria
+        -String ingredientes
+        -String tipoDietaCompativel
+    }
+
+    class Assinatura {
+        -String numeroProtocolo
+        -Date dataInicio
+        -Date previsaoPrimeiraEntrega
+        -String status
+    }
+
+    class Pedido {
+        -Date dataSelecao
+        -String statusPedido
+    }
+
+    class ItemPedido {
+        -int quantidade
+    }
+
+    class Pagamento {
+        -Date dataTransacao
+        -double valorCobrado
+        -String ultimosDigitosCartao
+        -String codigoAutorizacao
+        -String statusPagamento
+    }
+
+    class OperadoraCartaoCredito {
+        -String nomeOperadora
+    }
+
+    Assinante "1" -- "1..*" CodigoConfirmacao : valida >
+    Assinante "1" -- "1..*" PreferenciaAlimentar : define >
+    Assinante "1" -- "1..*" EnderecoEntrega : cadastra >
+    Assinante "1" -- "1..*" EnderecoCobranca : informa >
+    Assinante "1" -- "0..*" Assinatura : contrata >
+
+    Cardapio "1" o-- "1..*" ItemCardapio : agrega >
+
+    Assinatura "0..*" -- "1" PlanoAssinatura : vinculada a >
+    Assinatura "1" -- "1..*" Pedido : origina >
+    Assinatura "1" -- "1..*" Pagamento : registra >
+
+    Pedido "1" *-- "1..*" ItemPedido : contem >
+    Pedido "0..*" -- "1" EnderecoEntrega : entregue em >
+    ItemPedido "0..*" -- "1" ItemCardapio : especifica >
+
+    Pagamento "0..*" -- "1" EnderecoCobranca : faturado em >
+    Pagamento "0..*" -- "1" OperadoraCartaoCredito : autorizado por >
+```
+
+### 3.2. Versão Original (Submetida na N1)
 
 <img width="1800" height="1800" alt="Diagramas" src="https://github.com/user-attachments/assets/ea9c785a-c8cc-4987-9fab-a383a6e92f7d" />
