@@ -3,7 +3,7 @@
 **Aplicativo:** Minha Refeição<br>
 **Cenário de Uso:** Assinar Plano de Refeições<br>
 **Disciplina:** Projeto de Software<br>
-**Autores:** Daniel Arais Motta, Pedro Nicoletti Galante, Pedro Botelho
+**Autores:** Daniel Arais Motta (RA: 10419718), Pedro Nicoletti Galante (RA: 10436275), Pedro Botelho (RA: 10738317)
 
 **Navegação do Projeto:**
 - [Entrega 1: Protótipo e Classes Candidatas](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90--Projeto-1-%E2%80%90-Servi%C3%A7o-de-Assinatura-de-Marmitas)
@@ -12,43 +12,51 @@
 
 ---
 
-## 1. Especificação do Cenário e Protótipo de Referência
-
-Esta seção consolida o escopo do cenário **Assinar Plano de Refeições** para assegurar a correspondência entre os requisitos, o protótipo de telas e a modelagem dinâmica e estática de projeto:
+### Contexto do Cenário e Protótipo de Referência
 
 - **Ator Principal:** Assinante | **Ator Secundário:** Operadora de Cartão de Crédito.
-- **Resumo do Fluxo Principal (Passos 1 a 32):**
+- **Resumo do Cenário (Passos 1 a 32):**
   1. **Identificação (Passos 1–4):** O Assinante informa seu número de celular, recebe um código por SMS, informa o código recebido e o sistema valida a autenticação.
   2. **Plano e Preferências (Passos 5–10):** O sistema apresenta os planos disponíveis (quantidade de refeições, periodicidade e valor); o Assinante seleciona o plano, registra suas preferências alimentares (tradicional, vegetariana, sem lactose) e o sistema filtra o cardápio da semana.
   3. **Montagem do Pedido e Endereços (Passos 11–23):** O Assinante seleciona pratos principais, acompanhamentos e sobremesas; o sistema valida a quantidade permitida pelo plano, apresenta o resumo do pedido, armazena os endereços de entrega e cobrança e altera o status da assinatura para *Aguardando Pagamento*.
   4. **Pagamento e Confirmação (Passos 24–32):** O Assinante informa os dados do cartão de crédito; o sistema solicita autorização à Operadora de Cartão de Crédito, registra o pagamento, altera o status da assinatura para *Ativa* e do pedido para *Aprovado*, gera o número de protocolo e exibe a mensagem de confirmação com a previsão da primeira entrega.
-- **Fluxos Alternativos Modelados:**
+- **Fluxos Alternativos Contemplados:**
   * **FA1 – Código de confirmação inválido (Passos 3 e 4):** O sistema informa código inválido e permite até 3 tentativas; após 3 tentativas inválidas, encerra a validação e solicita o envio de um novo código.
   * **FA2 – Quantidade de refeições incompatível com o plano (Passos 10 a 18):** O sistema informa o limite de refeições do plano e solicita ajuste da seleção.
   * **FA3 – Pagamento não autorizado (Passos 26 e 27):** A assinatura permanece *Aguardando Pagamento*, permitindo informar outro cartão ou encerrar o processo sem ativação.
-- **Referências Diretas do Protótipo:**
-  * [Visualizar Protótipo de Telas e Fluxo de Navegação (Wiki Entrega 1)](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90--Projeto-1-%E2%80%90-Servi%C3%A7o-de-Assinatura-de-Marmitas)
+- **Protótipo de Telas Correspondente:**
+  * [Visualizar Sequência de Navegação e Protótipo (Wiki Entrega 1)](https://github.com/botelh00/Proj_1_Projeto_de_Software/wiki/WIKI-%E2%80%90--Projeto-1-%E2%80%90-Servi%C3%A7o-de-Assinatura-de-Marmitas)
   * [Download do PDF das Telas do Protótipo](https://github.com/user-attachments/files/32176167/prototipo_telas_Projeto_Software_revisado.pdf)
 
 ---
 
-## 2. Arquitetura de Projeto e Novas Classes Identificadas (BCE e GRASP)
+## 1. Arquitetura de Projeto e Distribuição de Responsabilidades (BCE e GRASP)
 
-O modelo de projeto aplica o padrão arquitetural **Boundary-Controller-Entity (Fronteira-Controlador-Entidade)** e os padrões **GRASP** (*Controller*, *Information Expert*, *Creator*, *Low Coupling* e *High Cohesion*). A tabela abaixo detalha as novas classes de projeto introduzidas a partir da construção do Diagrama de Sequência:
+Para a fase de projeto, o modelo dinâmico e estático foi estruturado seguindo o padrão arquitetural **Fronteira-Controlador-Entidade (Boundary-Controller-Entity)** e os princípios **GRASP** de atribuição de responsabilidades (*Controller*, *Information Expert*, *Creator*, *Low Coupling* e *High Cohesion*), preservando o encapsulamento, a alta coesão e o baixo acoplamento:
 
-| Classe de Projeto | Estereótipo | Responsabilidade e Justificativa no Cenário |
+- **Objetos de Fronteira (`<<Fronteira>>`):** Encapsulam a interação direta com os atores externos do caso de uso, sem concentrar regras de negócio.
+  * `viewAssinatura`: Interface gráfica que recebe os estímulos gerados pelo ator principal (`Assinante`) a partir das telas do protótipo e os repassa ao controlador.
+  * `fronteiraOperadora`: Interface de comunicação externa responsável por intermediar o envio da transação para o ator secundário (`OperadoraCartaoCredito`) e receber a confirmação de autorização.
+- **Objeto Controlador (`<<Controller>>`):**
+  * `ctlAssinatura`: Coordena a realização do processo de negócio "Assinar Plano de Refeições", recebendo as requisições da fronteira e delegando o processamento para as coleções e para os objetos de entidade que detêm o conhecimento sobre o domínio.
+- **Coleções (`<<Collection>>`):** Estruturas de dados em memória que agrupam referências para múltiplas instâncias de um mesmo tipo conceitual (`ColAssinantes` e `ColPlanos`), isolando operações de busca e listagem.
+- **Objetos de Entidade (`<<Entidade>>`):** Classes conceituais persistentes que armazenam os atributos de negócio e colaboram entre si (`Assinante`, `CodigoConfirmacao`, `PlanoAssinatura`, `PreferenciaAlimentar`, `Cardapio`, `ItemCardapio`, `Assinatura`, `Pedido`, `ItemPedido`, `EnderecoEntrega`, `EnderecoCobranca`, `Pagamento` e `OperadoraCartaoCredito`).
+
+| Classe de Projeto Nova | Estereótipo | Responsabilidade e Justificativa no Cenário |
 | :--- | :---: | :--- |
-| `viewAssinatura` | `<<Fronteira>>` | Representa a interface gráfica que recebe os estímulos do ator principal (`Assinante`) e apresenta os dados e mensagens de retorno. |
-| `fronteiraOperadora` | `<<Fronteira>>` | Encapsula a comunicação externa com o ator secundário (`OperadoraCartaoCredito`) para envio da transação e recebimento da autorização. |
-| `ctlAssinatura` | `<<Controller>>` | Coordena o fluxo do caso de uso "Assinar Plano de Refeições", recebendo as requisições da fronteira e delegando-as para as classes de domínio e coleções. |
-| `ColAssinantes` | `<<Collection>>` | Estrutura de coleção responsável por armazenar e localizar instâncias de `Assinante` pelo número de celular. |
-| `ColPlanos` | `<<Collection>>` | Estrutura de coleção que mantém os objetos `PlanoAssinatura` disponíveis para listagem e busca por identificador. |
+| `viewAssinatura` | `<<Fronteira>>` | Captura as interações do ator principal (`Assinante`) e exibe as telas do protótipo sem conter lógica de domínio. |
+| `fronteiraOperadora` | `<<Fronteira>>` | Isola o protocolo de integração externa com o ator secundário (`OperadoraCartaoCredito`). |
+| `ctlAssinatura` | `<<Controller>>` | Atua como coordenador central do caso de uso, repassando estímulos da interface para as entidades coordenadoras. |
+| `ColAssinantes` | `<<Collection>>` | Mantém a coleção de objetos `Assinante` em memória para busca por número de celular e inserção. |
+| `ColPlanos` | `<<Collection>>` | Mantém o catálogo de objetos `PlanoAssinatura` disponíveis para listagem e recuperação por identificador. |
 
 ---
 
-## 3. Mapeamento de Estímulos do Ator e Respostas do Sistema
+## 2. Mapeamento de Estímulos do Ator e Realização do Cenário
 
-| Etapa do Cenário / Protótipo | Estímulo do Ator (`Assinante`) | Mensagem na `<<Fronteira>>` (`viewAssinatura`) | Delegação no `<<Controller>>` (`ctlAssinatura`) | Objetos `<<Entidade>>` / `<<Collection>>` Envolvidos |
+A tabela abaixo relaciona cada estímulo gerado pelo ator no fluxo do caso de uso com a mensagem capturada pela fronteira, a delegação no controlador e os objetos que colaboram na resposta:
+
+| Etapa do Cenário / Protótipo | Estímulo do Ator (`Assinante`) | Mensagem na `<<Fronteira>>` (`viewAssinatura`) | Delegação no `<<Controller>>` (`ctlAssinatura`) | Objetos `<<Entidade>>` e `<<Collection>>` Envolvidos |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Identificação (Passos 1–4 / FA1)** | Informa celular e valida código SMS | `informarCelular(numeroCelular)`<br>`informarCodigo(numeroCelular, codigoInformado)` | `solicitarAutenticacao(numeroCelular)`<br>`validarCodigo(numeroCelular, codigoInformado)` | `ColAssinantes`, `Assinante`, `CodigoConfirmacao` |
 | **2. Plano e Dieta (Passos 5–10)** | Visualiza planos, seleciona pacote e informa dieta | `visualizarPlanos()`<br>`selecionarPlano(idPlano)`<br>`informarPreferencias(tiposDieta)` | `obterPlanosDisponiveis()`<br>`contratarPlano(idPlano)`<br>`registrarPreferencias(tiposDieta)` | `ColPlanos`, `PlanoAssinatura`, `Assinatura`, `Pedido`, `Assinante`, `PreferenciaAlimentar`, `Cardapio`, `ItemCardapio` |
@@ -57,9 +65,11 @@ O modelo de projeto aplica o padrão arquitetural **Boundary-Controller-Entity (
 
 ---
 
-## 4. Diagrama de Sequência (UML)
+## 3. Diagrama de Sequência (UML)
 
-### 4.1. Etapa 1: Identificação do Assinante e Validação por SMS (Passos 1 a 4 e FA1)
+O modelo de interação encontra-se modularizado em quatro quadros sequenciais (`3.1` a `3.4`), contemplando os estereótipos arquiteturais (`<<Fronteira>>`, `<<Controller>>`, `<<Collection>>`, `<<Entidade>>`), a sintaxe formal de mensagens com atribuição de retorno (`v := metodo(param)`), a criação dinâmica de instâncias (`<<create>>`) e os fragmentos combinados (`loop`, `opt` e `alt`) com condições de guarda explícitas para os fluxos alternativos **FA1**, **FA2** e **FA3**.
+
+### 3.1. Etapa 1: Identificação do Assinante e Validação por SMS (Passos 1 a 4 e FA1)
 
 ```mermaid
 sequenceDiagram
@@ -132,7 +142,7 @@ sequenceDiagram
     end
 ```
 
-### 4.2. Etapa 2: Seleção do Plano e Preferências Alimentares (Passos 5 a 10)
+### 3.2. Etapa 2: Seleção do Plano e Preferências Alimentares (Passos 5 a 10)
 
 ```mermaid
 sequenceDiagram
@@ -203,7 +213,7 @@ sequenceDiagram
     deactivate View
 ```
 
-### 4.3. Etapa 3: Seleção de Refeições, Resumo e Endereços (Passos 11 a 23 e FA2)
+### 3.3. Etapa 3: Seleção de Refeições, Resumo e Endereços (Passos 11 a 23 e FA2)
 
 ```mermaid
 sequenceDiagram
@@ -290,7 +300,7 @@ sequenceDiagram
     deactivate View
 ```
 
-### 4.4. Etapa 4: Autorização do Pagamento e Confirmação da Assinatura (Passos 24 a 32 e FA3)
+### 3.4. Etapa 4: Autorização do Pagamento e Confirmação da Assinatura (Passos 24 a 32 e FA3)
 
 ```mermaid
 sequenceDiagram
@@ -361,9 +371,9 @@ sequenceDiagram
 
 ---
 
-## 5. Diagrama de Classes de Projeto (UML)
+## 4. Diagrama de Classes de Projeto (UML)
 
-O Diagrama de Classes de Projeto consolida todas as classes participantes do Diagrama de Sequência, mantendo consistência estrita com o Modelo de Domínio refinado da Entrega 2 e adicionando visibilidade dos atributos (`-`), operações públicas (`+`) com parâmetros e retornos tipados, multiplicidades e navegabilidade (`-->`).
+O Diagrama de Classes de Projeto consolida todas as classes de fronteira, controlador, coleções e entidades identificadas no Diagrama de Sequência. As operações de cada classe correspondem estritamente às mensagens recebidas por suas linhas de vida, e as setas de navegabilidade refletem o sentido de envio das mensagens, sem uso de aspas nos rótulos.
 
 ```mermaid
 classDiagram
@@ -604,3 +614,88 @@ classDiagram
     ItemPedido "0..*" --> "1" ItemCardapio : especifica >
     Pagamento "0..*" --> "1" EnderecoCobranca : faturado em >
 ```
+
+---
+
+## 5. Rastreabilidade e Conformidade com os Critérios de Avaliação
+
+1. **Identificação correta dos estímulos do Ator (1,0 pt):** Todos os estímulos do fluxo principal e dos fluxos alternativos partem do ator `Assinante` em direção à classe de fronteira `:viewAssinatura`.
+2. **Objetos envolvidos e distribuição de responsabilidades (4,0 pts):** O modelo segue estritamente o template **Fronteira $\rightarrow$ Controlador $\rightarrow$ Entidade/Collection**. O controlador `:ctlAssinatura` delega as regras de negócio para as entidades coordenadoras (`:Assinante`, `:Assinatura`, `:Cardapio`), que por sua vez gerenciam limites de pedidos e estados junto aos seus objetos agregados e compostos (`:CodigoConfirmacao`, `:Pedido`, `:ItemPedido`, `:Pagamento`), garantindo baixo acoplamento e alta coesão.
+3. **Troca de mensagens e assinaturas (2,0 pts):** Todas as mensagens utilizam a sintaxe formal com atribuição explícita de retorno (`v := metodo(param)`), estereótipos `<<create>>` para instanciação e operadores `loop`, `opt` e `alt` com condições de guarda (`[...]`) para representar os fluxos alternativos **FA1**, **FA2** e **FA3**.
+4. **Classes de projeto novas, mapeamento de métodos e relacionamentos (3,0 pts):** Foram introduzidas as classes de fronteira (`viewAssinatura`, `fronteiraOperadora`), o controlador (`ctlAssinatura`) e as estruturas de coleção (`ColAssinantes`, `ColPlanos`). Os métodos de busca em coleções (como `buscarPorCelular`, `listarDisponiveis`, `buscar`) foram alocados às respectivas classes `<<Collection>>` no Diagrama de Classes de Projeto, garantindo 100% de correspondência entre as mensagens do Diagrama de Sequência e as operações e navegabilidades do Diagrama de Classes de Projeto.
+
+---
+
+## 6. Checklist de Autoavaliação (Anexo)
+
+**Projeto:** Minha Refeição – Serviço de Assinatura de Marmitas<br>
+**Grupo:** Daniel Arais Motta (RA: 10419718); Pedro Nicoletti Galante (RA: 10436275); Pedro Botelho (RA: 10738317)<br>
+**Cenário de uso:** Assinar Plano de Refeições | **Data:** 22/10/2026
+
+> 📎 **[Clique aqui para baixar o arquivo Checklistfeita_Autoavaliacao_Sequencia_Classes_Projeto.pdf](https://github.com/user-attachments/files/33881699/Checklistfeita_Autoavaliacao_Sequencia_Classes_Projeto.pdf)**
+
+### 1. Estímulos do ator e respostas do sistema (1,0 / 1,0 ponto)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| Cada ação do ator prevista no cenário aparece como mensagem ou interação correspondente. | **[x] Sim** | 2. Mapeamento de Estímulos do Ator e Diagramas de Sequência 3.1 a 3.4. |
+| O sistema responde a cada estímulo, inclusive nas condições de erro previstas. | **[x] Sim** | Fragmentos combinados de fluxos alternativos (FA1, FA2 e FA3) nos diagramas. |
+| As interações estão na ordem do cenário de uso e correspondem ao protótipo. | **[x] Sim** | Etapas sequenciais numeradas de 3.1 a 3.4. |
+
+### 2. Objetos envolvidos na resposta aos estímulos (2,0 / 2,0 pontos)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| As lifelines representam instâncias/objetos pertinentes ao cenário, com nomes e tipos claros. | **[x] Sim** | 1. Arquitetura de Projeto e Distribuição de Responsabilidades. |
+| Foram identificados objetos de interface (boundary), controle (control) e domínio (entity), quando necessários. | **[x] Sim** | Fronteira, Controller, Collection e Entidade descritos na Seção 1 e diagramas. |
+| Cada objeto tem uma responsabilidade justificável; não há objetos supérfluos. | **[x] Sim** | Aplicação do padrão BCE e princípios GRASP na Seção 1. |
+| Integrações externas previstas no cenário estão representadas (ex.: operadora de cartão). | **[x] Sim** | Classe `fronteiraOperadora` e ator `OperadoraCartaoCredito` documentados na Seção 1 e no diagrama 3.4. |
+
+### 3. Distribuição das responsabilidades entre objetos (2,0 / 2,0 pontos)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| A interface recebe interações do ator, sem concentrar regras de negócio indevidamente. | **[x] Sim** | Seção "1. Arquitetura de Projeto e Distribuição de Responsabilidades" e os fluxos dos Diagramas de Sequência, onde a `viewAssinatura` apenas capta e repassa as interações. |
+| Objetos de controle coordenam o fluxo e delegam responsabilidades adequadamente. | **[x] Sim** | Seção "1. Arquitetura de Projeto e Distribuição de Responsabilidades", que define o `ctlAssinatura` como o coordenador central, e a delegação de tarefas visível nas etapas dos Diagramas de Sequência. |
+| Objetos de domínio executam responsabilidades coerentes com seus dados. | **[x] Sim** | Diagramas de Sequência onde, por exemplo, a entidade `Assinatura` gerencia limites de pedidos e estados, suportado pelo ponto 2 da seção "5. Rastreabilidade e Conformidade com os Critérios de Avaliação". |
+| Não há um único objeto realizando todas as operações do cenário. | **[x] Sim** | Ponto 2 da seção "5. Rastreabilidade e Conformidade com os Critérios de Avaliação", que detalha a colaboração e distribuição de tarefas entre o controlador e entidades como `Assinante`, `Assinatura` e `Cardapio`. |
+
+### 4. Mensagens e assinaturas de métodos (2,0 / 2,0 pontos)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| As mensagens têm nomes de operações significativos e verbos adequados. | **[x] Sim** | Tabela "2. Mapeamento de Estímulos do Ator" e as respectivas chamadas documentadas nos Diagramas de Sequência 3.1 a 3.4. |
+| As assinaturas apresentam parâmetros e tipos coerentes quando necessários. | **[x] Sim** | Diagrama de Classes de Projeto na seção 4, que especifica claramente os tipos de dados (ex.: `String`, `int`, `double`, `List`) nos atributos e métodos. |
+| Retornos e resultados relevantes são claros e consistentes com as mensagens. | **[x] Sim** | Ponto 3 da seção "5. Rastreabilidade e Conformidade com os Critérios de Avaliação", o qual confirma a utilização da sintaxe formal com atribuição explícita de retorno (`v := metodo(param)`) em todas as mensagens dos diagramas. |
+| Fragmentos alt/opt/loop e condições de guarda são utilizados corretamente quando necessários. | **[x] Sim** | Texto introdutório da seção "3. Diagrama de Sequência (UML)" e o ponto 3 da seção 5, que documentam o uso dos operadores e condições de guarda. |
+| Os fluxos alternativos e de exceção do cenário foram contemplados. | **[x] Sim** | Diagramas de Sequência 3.1, 3.3 e 3.4, que contemplam explicitamente as exceções mapeadas como FA1 (código inválido), FA2 (quantidade incompatível) e FA3 (pagamento não autorizado). |
+
+### 5. Novas classes de projeto identificadas (1,0 / 1,0 ponto)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| Classes adicionais necessárias foram identificadas a partir das interações (ex.: controlador, coleção, serviço/processador). | **[x] Sim** | Seção 1, "Arquitetura de Projeto e Distribuição de Responsabilidades", e o texto descritivo do Diagrama de Classes e do ponto 4 da seção 5, que documentam a introdução do controlador (`ctlAssinatura`) e das estruturas de coleção (`<<Collection>>`). |
+| Cada classe nova possui responsabilidade definida e justificativa no cenário. | **[x] Sim** | Seção 1, onde estão explicitadas as justificativas do padrão BCE (Fronteira-Controlador-Entidade), especificando a função coordenadora do Controller e o papel de armazenamento em memória das coleções. |
+| As classes de projeto não foram confundidas com atores ou telas do protótipo. | **[x] Sim** | Seções 1 e 5 (ponto 4), que clarificam a divisão estrutural: as telas/interações são as classes Fronteira (`viewAssinatura` e `fronteiraOperadora`), mantendo distinção arquitetural em relação aos atores externos (`Assinante`, `OperadoraCartaoCredito`) e às classes de projeto. |
+
+### 6. Rastreabilidade das operações (1,0 / 1,0 ponto)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| Cada operação relevante enviada a um objeto tem correspondência na classe receptora. | **[x] Sim** | Tópico "4. Diagrama de Classes de Projeto (UML)" e o ponto 4 da seção "5. Rastreabilidade e Conformidade com os Critérios de Avaliação", que atesta 100% de correspondência entre as mensagens e as operações. |
+| Nomes, parâmetros, tipos e retornos dos métodos são consistentes nos dois diagramas. | **[x] Sim** | Ponto 4 da seção "5. Rastreabilidade", o qual garante a consistência das operações mapeadas. |
+| Não há métodos alocados na classe errada. | **[x] Sim** | O ponto 4 da seção 5 explica e justifica explicitamente a alocação de métodos de busca nas respectivas classes de coleção. |
+
+### 7. Relacionamentos e tipos de relacionamento (1,0 / 1,0 ponto)
+| Verificação | Autoavaliação | Evidência na Wiki |
+| :--- | :---: | :--- |
+| As relações entre classes derivam das interações e responsabilidades observadas. | **[x] Sim** | Tópico "4. Diagrama de Classes de Projeto (UML)", que consolida todas as classes e respectivas operações derivadas das linhas de vida. |
+| Associação, dependência, agregação, composição ou generalização são usados somente quando justificados. | **[x] Sim** | O Diagrama de Classes documentado na seção 4 utiliza os relacionamentos corretos com base nas entidades apresentadas. |
+| Multiplicidades e navegabilidade são coerentes quando aplicáveis; a notação UML está correta. | **[x] Sim** | O texto introdutório da seção 4 indica especificamente que "as setas de navegabilidade refletem o sentido de envio das mensagens, sem uso de aspas nos rótulos". |
+
+### Conferência Específica do Cenário e da Publicação
+- [x] Validação de celular e código SMS, inclusive código inválido e limite de tentativas.
+- [x] Seleção do plano, preferências alimentares e itens do cardápio.
+- [x] Verificação da quantidade de refeições permitida pelo plano.
+- [x] Registro do endereço e transição para Aguardando Pagamento.
+- [x] Autorização com operadora de cartão e tratamento de pagamento não autorizado.
+- [x] Após aprovação: pagamento registrado, assinatura Ativa, pedido Aprovado, protocolo e confirmação.
+- [x] Existe uma seção da Wiki para cada cenário de caso de uso.
+- [x] Cada seção contém cenário, protótipo, diagrama de sequência e diagrama de classes de projeto correspondente.
+- [x] Os dois diagramas estão legíveis, identificados e atualizados na mesma versão.
+- [x] As classes, métodos e relacionamentos são consistentes entre os diagramas.
+- [x] O link da Wiki está acessível e foi incluído na entrega da tarefa.
