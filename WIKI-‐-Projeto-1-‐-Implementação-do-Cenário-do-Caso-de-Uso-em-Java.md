@@ -141,4 +141,4 @@ MR-20261115-6355;15/11/2026 17:57:18;Ativa;11987654321;Vegetariana;Plano Semanal
 ## 4. Repositório do Código-Fonte e Vídeo Demonstrativo
 
 * **Código-Fonte e README com Instruções de Execução:** [Acessar Repositório Principal no GitHub](https://github.com/botelh00/Proj_1_Projeto_de_Software)
-* **Vídeo Explicativo (UML + Código Java + Execução):** [Clique aqui para assistir ao vídeo demonstrativo no YouTube](COLE_AQUI_O_LINK_DO_VIDEO)
+* **Vídeo Explicativo (UML + Código Java + Execução):** [Clique aqui para assistir ao vídeo demonstrativo no YouTube](https://youtu.be/aIbSVEkI_AM)
